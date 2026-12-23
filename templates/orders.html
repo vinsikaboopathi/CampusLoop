@@ -1,0 +1,101 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}My Orders | CampusLoop{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <span class="section-tag">ORDER TRACKING</span>
+
+    <h1>My Orders</h1>
+
+    <p>Track your purchases and check the latest status.</p>
+
+    {% if orders %}
+
+        <div class="cart-list">
+
+            {% for order in orders %}
+
+                <div class="cart-item">
+
+                    <div>
+
+                        <h2>Order #{{ order.id }}</h2>
+
+                        <p>
+                            <strong>Order Date:</strong>
+                            {{ order.created_at }}
+                        </p>
+
+                        <p>
+                            <strong>Total Amount:</strong>
+                            ₹{{ order.total }}
+                        </p>
+
+                        <hr>
+
+                        <h3>Ordered Products</h3>
+
+                        {% for item in order_items[order.id] %}
+
+                            <div class="order-product">
+
+                                <h4>{{ item.product_name }}</h4>
+
+                                <p>
+                                    Purchase Type:
+                                    {{ item.purchase_type|upper }}
+                                </p>
+
+                                <p>
+                                    Price:
+                                    ₹{{ item.price }}
+                                </p>
+
+                                <p>
+                                    Item Status:
+                                    <strong>{{ item.status }}</strong>
+                                </p>
+
+                            </div>
+
+                            <hr>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-products">
+
+            <span>📦</span>
+
+            <h2>No Orders Yet</h2>
+
+            <p>
+                You haven't placed any orders.
+                Start exploring products on CampusLoop!
+            </p>
+
+            <a href="{{ url_for('index') }}" class="btn-primary">
+                Explore Products
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+```

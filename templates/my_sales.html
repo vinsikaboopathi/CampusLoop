@@ -1,0 +1,86 @@
+```html
+{% extends "base.html" %}
+{% block title %}My Sales | CampusLoop{% endblock %}
+
+{% block content %}
+<section class="page-section">
+
+    <span class="section-tag">SELLER DASHBOARD</span>
+    <h1>My Sales</h1>
+    <p>Manage your received orders and update their status.</p>
+
+    {% if sales %}
+
+        <div class="cart-list">
+
+            {% for sale in sales %}
+
+            <div class="cart-item">
+
+                <div>
+                    <h3>{{ sale.product_name }}</h3>
+
+                    <p>Order #{{ sale.order_id }}</p>
+                    <p>Buyer: {{ sale.buyer_name }}</p>
+                    <p>Purchase Type: {{ sale.purchase_type|upper }}</p>
+
+                    <strong>₹{{ sale.price }}</strong>
+
+                    <p>
+                        Current Status:
+                        <strong>{{ sale.status }}</strong>
+                    </p>
+
+                    <p>Order Date: {{ sale.created_at }}</p>
+
+                    {% if sale.status not in ["Completed", "Cancelled"] %}
+
+                    <form method="POST"
+                          action="{{ url_for('update_seller_order', item_id=sale.item_id) }}">
+
+                        <label>Update Order Status</label>
+
+                        <select name="status" required>
+                            <option value="Processing">Processing</option>
+                            <option value="Ready for Pickup">Ready for Pickup</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+
+                        <button type="submit" class="btn-primary">
+                            Update Status
+                        </button>
+
+                    </form>
+
+                    {% else %}
+
+                        <p>This order is closed.</p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-products">
+            <span>📦</span>
+            <h2>No sales yet</h2>
+            <p>Orders for your listed products will appear here.</p>
+
+            <a href="{{ url_for('index') }}" class="btn-primary">
+                Explore Products
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+{% endblock %}
+```

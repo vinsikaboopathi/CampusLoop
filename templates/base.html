@@ -1,0 +1,86 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}CampusLoop{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="{{ url_for('index') }}" class="logo">
+        <span class="logo-icon">C</span>
+        CampusLoop<span class="logo-dot">.</span>
+    </a>
+
+    <nav class="nav-links">
+        <a href="{{ url_for('index') }}">Home</a>
+
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('sell_product') }}">Sell Item</a>
+            <a href="{{ url_for('orders') }}">My Orders</a>
+            <a href="{{ url_for('my_sales') }}">My Sales</a>
+
+            <a href="{{ url_for('exchange_requests') }}">Exchange Requests</a>
+            <a href="{{ url_for('my_exchange_requests') }}">My Exchanges</a>
+
+            <a href="{{ url_for('cart') }}">Cart</a>
+
+            {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('admin') }}">Admin</a>
+            {% endif %}
+
+            <span class="welcome-user">
+                Hi, {{ session.get('user_name') }}
+            </span>
+
+            <a href="{{ url_for('logout') }}" class="nav-login">Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}" class="nav-login">Join CampusLoop</a>
+        {% endif %}
+    </nav>
+</header>
+
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+
+<main>
+    {% block content %}
+    {% endblock %}
+</main>
+
+
+<footer class="footer">
+    <div>
+        <h3>CampusLoop.</h3>
+        <p>Your campus. Your marketplace.</p>
+    </div>
+
+    <p>© 2026 CampusLoop. Built for students.</p>
+</footer>
+
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
+```

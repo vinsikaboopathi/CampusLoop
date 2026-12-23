@@ -1,0 +1,44 @@
+
+{% extends "base.html" %}
+{% block title %}Checkout | CampusLoop{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+
+    <div class="auth-card">
+
+        <span class="section-tag">ALMOST THERE</span>
+        <h1>Checkout</h1>
+        <p>Review your order before placing it.</p>
+
+        {% for product, purchase_type, price in products %}
+
+            <div class="checkout-item">
+                <div>
+                    <strong>{{ product.name }}</strong>
+                    <p>{{ purchase_type|upper }}</p>
+                </div>
+
+                <strong>₹{{ price }}</strong>
+            </div>
+
+        {% endfor %}
+
+        <div class="checkout-total">
+            Total Amount: ₹{{ total }}
+        </div>
+
+        <form method="POST" action="{{ url_for('checkout') }}">
+            <button type="submit" class="btn-primary full-btn">
+                Place Order
+            </button>
+        </form>
+
+        <p class="small-note">
+            This creates an order record. No online payment is processed.
+        </p>
+
+    </div>
+
+</section>
+{% endblock %}

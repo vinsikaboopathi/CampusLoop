@@ -1,0 +1,213 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}
+{% if selling %}Sell an Item{% else %}Product Details{% endif %} | CampusLoop
+{% endblock %}
+
+{% block content %}
+<section class="page-section">
+
+{% if selling %}
+    <div class="form-card">
+        <span class="section-tag">SELL OR RENT</span>
+        <h1>List Your Item</h1>
+        <p>Give your unused college essentials a new home.</p>
+
+        <form method="POST" action="{{ url_for('sell_product') }}">
+            <label>Product Name</label>
+            <input name="name" required placeholder="e.g. Engineering Mathematics Book">
+
+            <label>Description</label>
+            <textarea name="description" required placeholder="Describe your item"></textarea>
+
+            <label>Category</label>
+            <select name="category" required>
+                <option value="">Select category</option>
+                <option>Books</option>
+                <option>Electronics</option>
+                <option>Lab Equipment</option>
+                <option>Stationery</option>
+                <option>Accessories</option>
+                <option>Others</option>
+            </select>
+
+            <label>Condition</label>
+            <select name="item_condition" required>
+                <option>New</option>
+                <option>Like New</option>
+                <option>Good</option>
+                <option>Used</option>
+            </select>
+
+            <label>Listing Type</label>
+            <select name="listing_type" id="listingType" required>
+                <option value="buy">Sell</option>
+                <option value="rent">Rent</option>
+                <option value="both">Sell & Rent</option>
+                <option value="exchange">Exchange</option>
+            </select>
+
+            <label>Selling Price (₹)</label>
+            <input type="number" name="price" min="0" step="0.01" value="0">
+
+            <label>Rental Price (₹)</label>
+            <input type="number" name="rent_price" min="0" step="0.01" value="0">
+
+            <label>Product Image URL (optional)</label>
+            <input type="url" name="image_url" placeholder="https://example.com/image.jpg">
+
+            <button type="submit" class="btn-primary full-btn">Publish Listing</button>
+        </form>
+    </div>
+
+{% else %}
+    <div class="detail-card">
+        <div class="detail-image">
+            {% if product.image_url %}
+                <img src="{{ product.image_url }}" alt="{{ product.name }}">
+            {% else %}
+                <span>📦</span>
+            {% endif %}
+        </div>
+
+        <div class="detail-info">
+            <span class="section-tag">{{ product.category }}</span>
+            <h1>{{ product.name }}</h1>
+            <p>{{ product.description }}</p>
+            <p><strong>Condition:</strong> {{ product.item_condition }}</p>
+            <p><strong>Seller:</strong> {{ product.seller_name }}</p>
+            <p><strong>Listing:</strong> {{ product.listing_type|upper }}</p>
+
+            {% if product.available == 1 %}
+
+                {% if product.listing_type in ['buy', 'both'] %}
+                    <h2>₹{{ product.price }}</h2>
+                    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                        <input type="hidden" name="purchase_type" value="buy">
+                        <button class="btn-primary" type="submit">Add to Cart</button>
+                    </form>
+                {% endif %}
+
+                {% if product.listing_type in ['rent', 'both'] %}
+                    <h2>₹{{ product.rent_price or product.price }} <small>/ rental</small></h2>
+                    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                        <input type="hidden" name="purchase_type" value="rent">
+                        <button class="btn-secondary" type="submit">Rent Item</button>
+                    </form>
+                {% endif %}
+
+                {% if product.listing_type == 'exchange' %}
+                    <form method="POST" action="{{ url_for('exchange_request', product_id=product.id) }}">
+                        <label>What would you like to exchange?</label>
+                        <input name="offered_item" required placeholder="Enter your item">
+                        <textarea name="message" placeholder="Additional message"></textarea>
+                        <button class="btn-primary" type="submit">Send Exchange Request</button>
+                    </form>
+                {% endif %}
+
+            {% else %}
+                <p><strong>This product is currently unavailable.</strong></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- PRODUCT RATINGS -->
+    <div class="form-card" style="margin-top:35px;">
+        <span class="section-tag">CUSTOMER FEEDBACK</span>
+        <h2>Ratings & Reviews</h2>
+
+        <div style="margin:20px 0;">
+            {% if total_reviews > 0 %}
+                <h1 style="font-size:36px;">
+                    ⭐ {{ "%.1f"|format(average_rating) }}/5
+                </h1>
+                <p>Based on {{ total_reviews }} review(s)</p>
+            {% else %}
+                <h3>No ratings yet</h3>
+                <p>Be the first buyer to review this product!</p>
+            {% endif %}
+        </div>
+
+        <hr>
+
+        <!-- REVIEW FORM -->
+        {% if can_review %}
+            <h3>Write Your Review</h3>
+
+            <form method="POST"
+                  action="{{ url_for('submit_review', product_id=product.id) }}">
+
+                <label>Your Rating</label>
+
+                <select name="rating" required>
+                    <option value="">Select your rating</option>
+                    <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+                    <option value="4">⭐⭐⭐⭐ - Very Good</option>
+                    <option value="3">⭐⭐⭐ - Good</option>
+                    <option value="2">⭐⭐ - Average</option>
+                    <option value="1">⭐ - Poor</option>
+                </select>
+
+                <label>Your Review</label>
+                <textarea name="comment"
+                          required
+                          maxlength="1000"
+                          placeholder="Share your experience with this product..."></textarea>
+
+                <button type="submit" class="btn-primary full-btn">
+                    Submit Review
+                </button>
+            </form>
+
+        {% elif already_reviewed %}
+            <p><strong>Thank you!</strong> You have already reviewed this product.</p>
+
+        {% elif session.get('user_id') %}
+            <p>Only students who purchased this product can submit a review.</p>
+
+        {% else %}
+            <p>
+                <a href="{{ url_for('login') }}">Login</a>
+                to check your eligibility to review this product.
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- CUSTOMER REVIEWS LIST -->
+    <div class="form-card" style="margin-top:25px;">
+        <h2>Customer Reviews</h2>
+
+        {% if reviews %}
+            {% for review in reviews %}
+                <div style="padding:18px 0; border-bottom:1px solid #e5e7eb;">
+
+                    <h3>{{ review.reviewer_name }}</h3>
+
+                    <p style="color:#f59e0b; font-size:20px;">
+                        {% for star in range(review.rating) %}
+                            ★
+                        {% endfor %}
+                        {% for star in range(5 - review.rating) %}
+                            ☆
+                        {% endfor %}
+                    </p>
+
+                    <p>{{ review.comment }}</p>
+
+                    <small>
+                        {{ review.created_at }}
+                    </small>
+
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No reviews available for this product yet.</p>
+        {% endif %}
+    </div>
+
+{% endif %}
+
+</section>
+{% endblock %}
+```

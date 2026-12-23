@@ -1,0 +1,100 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}My Exchange Requests | CampusLoop{% endblock %}
+
+{% block content %}
+<section class="page-section">
+
+    <span class="section-tag">BUYER DASHBOARD</span>
+    <h1>My Exchange Requests</h1>
+    <p>Track the exchange requests you have sent to sellers.</p>
+
+    {% if requests_list %}
+
+        <div class="products-grid">
+
+            {% for item in requests_list %}
+
+                <div class="product-card">
+
+                    {% if item.image_url %}
+                        <img src="{{ item.image_url }}"
+                             alt="{{ item.product_name }}"
+                             class="product-image">
+                    {% else %}
+                        <div class="product-image">📦</div>
+                    {% endif %}
+
+                    <div class="product-info">
+
+                        <h3>{{ item.product_name }}</h3>
+
+                        <p>
+                            <strong>Seller:</strong>
+                            {{ item.seller_name }}
+                        </p>
+
+                        <p>
+                            <strong>Your Offered Item:</strong>
+                            {{ item.offered_item }}
+                        </p>
+
+                        <p>
+                            <strong>Your Message:</strong>
+                            {{ item.message or "No message added" }}
+                        </p>
+
+                        <p>
+                            <strong>Request Date:</strong>
+                            {{ item.created_at }}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+
+                            {% if item.status == "Pending" %}
+                                <span style="color:orange;">
+                                    Pending
+                                </span>
+
+                            {% elif item.status == "Accepted" %}
+                                <span style="color:green;">
+                                    Accepted
+                                </span>
+
+                            {% else %}
+                                <span style="color:red;">
+                                    Rejected
+                                </span>
+                            {% endif %}
+                        </p>
+
+                        <a href="{{ url_for('product_detail', product_id=item.product_id) }}"
+                           class="btn-primary">
+                            View Product
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="form-card">
+            <h2>No Exchange Requests Sent</h2>
+            <p>Products you request for exchange will appear here.</p>
+            <a href="{{ url_for('index') }}" class="btn-primary">
+                Explore Products
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+{% endblock %}
+```

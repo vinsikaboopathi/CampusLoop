@@ -1,0 +1,46 @@
+
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | CampusLoop{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <span class="section-tag">CONTROL CENTER</span>
+    <h1>Admin Dashboard</h1>
+    <p>Manage marketplace orders.</p>
+
+    <div class="admin-stats">
+        <div class="stat-card">
+            <h2>{{ orders|length }}</h2>
+            <p>Total Orders</p>
+        </div>
+    </div>
+
+    <h2>Recent Orders</h2>
+
+    {% if orders %}
+        <div class="orders-list">
+            {% for order in orders %}
+                <div class="order-card">
+                    <h3>Order #{{ order.id }}</h3>
+                    <p>User ID: {{ order.user_id }}</p>
+                    <p>Total: ₹{{ order.total }}</p>
+                    <p>Status: {{ order.status }}</p>
+
+                    <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
+                        <select name="status">
+                            {% for status in ['Pending', 'Confirmed', 'Completed', 'Cancelled'] %}
+                                <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>
+                                    {{ status }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn-primary">Update Status</button>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No orders available.</p>
+    {% endif %}
+</section>
+{% endblock %}

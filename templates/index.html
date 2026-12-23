@@ -1,0 +1,117 @@
+
+{% extends "base.html" %}
+{% block title %}CampusLoop | Student Marketplace{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <span class="hero-tag">EXCLUSIVE STUDENT MARKETPLACE</span>
+        <h1>Your Campus.<br>Your Marketplace.</h1>
+        <p>Buy, sell, rent and exchange college essentials with students from your campus.</p>
+
+        <div class="hero-buttons">
+            <a href="#products" class="btn-primary">Explore Items</a>
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('sell_product') }}" class="btn-secondary">Sell an Item</a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn-secondary">Get Started</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="hero-card">
+            <span>📚</span>
+            <h3>Student Essentials</h3>
+            <p>Everything you need, in one place.</p>
+        </div>
+        <div class="hero-circle">C</div>
+    </div>
+</section>
+
+<section class="category-section">
+    <div class="section-heading">
+        <div>
+            <span class="section-tag">BROWSE BY CATEGORY</span>
+            <h2>Find What You Need</h2>
+        </div>
+    </div>
+
+    <div class="category-grid">
+        {% for category in ['All', 'Books', 'Electronics', 'Lab Equipment', 'Stationery', 'Accessories', 'Others'] %}
+            <a href="{{ url_for('index', category=category) }}" class="category-card">
+                <span>
+                    {% if category == 'Books' %}📚
+                    {% elif category == 'Electronics' %}💻
+                    {% elif category == 'Lab Equipment' %}🔬
+                    {% elif category == 'Stationery' %}✏️
+                    {% elif category == 'Accessories' %}🎒
+                    {% elif category == 'Others' %}📦
+                    {% else %}✨{% endif %}
+                </span>
+                <p>{{ category }}</p>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="products-section" id="products">
+    <div class="section-heading">
+        <div>
+            <span class="section-tag">CAMPUS MARKETPLACE</span>
+            <h2>Explore Products</h2>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('index') }}" class="search-form">
+        <input type="text" name="search" placeholder="Search products..." value="{{ search or '' }}">
+
+        <select name="category">
+            <option value="All">All Categories</option>
+            {% for category in ['Books', 'Electronics', 'Lab Equipment', 'Stationery', 'Accessories', 'Others'] %}
+                <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>
+                    {{ category }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn-primary">Search</button>
+    </form>
+
+    <div class="product-grid">
+        {% for product in products %}
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-card">
+                <div class="product-image">
+                    {% if product.image_url %}
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <span>📦</span>
+                    {% endif %}
+                </div>
+
+                <div class="product-info">
+                    <span class="product-category">{{ product.category }}</span>
+                    <h3>{{ product.name }}</h3>
+                    <p class="product-condition">{{ product.item_condition }}</p>
+
+                    <div class="product-price">
+                        {% if product.listing_type == 'rent' %}
+                            ₹{{ product.rent_price or product.price }} <small>/ rental</small>
+                        {% else %}
+                            ₹{{ product.price }}
+                        {% endif %}
+                    </div>
+
+                    <span class="listing-type">{{ product.listing_type|upper }}</span>
+                </div>
+            </a>
+        {% else %}
+            <div class="empty-products">
+                <span>🔍</span>
+                <h3>No products found</h3>
+                <p>Try another search or category.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

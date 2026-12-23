@@ -1,0 +1,107 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Exchange Requests | CampusLoop{% endblock %}
+
+{% block content %}
+<section class="page-section">
+
+    <span class="section-tag">SELLER DASHBOARD</span>
+    <h1>Exchange Requests</h1>
+    <p>Manage exchange offers received from other students.</p>
+
+    {% if requests_list %}
+        <div class="products-grid">
+
+            {% for item in requests_list %}
+                <div class="product-card">
+
+                    {% if item.image_url %}
+                        <img src="{{ item.image_url }}"
+                             alt="{{ item.product_name }}"
+                             class="product-image">
+                    {% else %}
+                        <div class="product-image">📦</div>
+                    {% endif %}
+
+                    <div class="product-info">
+
+                        <h3>{{ item.product_name }}</h3>
+
+                        <p>
+                            <strong>Requested by:</strong>
+                            {{ item.buyer_name }}
+                        </p>
+
+                        <p>
+                            <strong>Buyer Email:</strong>
+                            {{ item.buyer_email }}
+                        </p>
+
+                        <p>
+                            <strong>Offering:</strong>
+                            {{ item.offered_item }}
+                        </p>
+
+                        <p>
+                            <strong>Message:</strong>
+                            {{ item.message or "No additional message" }}
+                        </p>
+
+                        <p>
+                            <strong>Date:</strong>
+                            {{ item.created_at }}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+                            {% if item.status == "Pending" %}
+                                <span class="section-tag">Pending</span>
+                            {% elif item.status == "Accepted" %}
+                                <span style="color:green;">Accepted</span>
+                            {% else %}
+                                <span style="color:red;">Rejected</span>
+                            {% endif %}
+                        </p>
+
+                        {% if item.status == "Pending" %}
+
+                            <form method="POST"
+                                  action="{{ url_for('update_exchange_request', request_id=item.id) }}">
+
+                                <button type="submit"
+                                        name="status"
+                                        value="Accepted"
+                                        class="btn-primary">
+                                    Accept Request
+                                </button>
+
+                                <button type="submit"
+                                        name="status"
+                                        value="Rejected"
+                                        class="btn-secondary">
+                                    Reject Request
+                                </button>
+
+                            </form>
+
+                        {% else %}
+                            <p>This request has been processed.</p>
+                        {% endif %}
+
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <div class="form-card">
+            <h2>No Exchange Requests Yet</h2>
+            <p>Requests from students will appear here.</p>
+        </div>
+    {% endif %}
+
+</section>
+{% endblock %}
+```
